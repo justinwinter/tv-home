@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Voice search: the catalog lookup and the remote's microphone. -->
+    <!-- INTERNET lets the picker page listen on the home network (port 8765) and voice search fetch listings.
+         ACCESS_NETWORK_STATE reads the TV's own Wi-Fi address for the About panel. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Home ranks the row-one apps by how often they open. Usage access is not a runtime prompt on a TV:
+         scripts/install-tv.sh grants it with `appops set dev.jw.tvhome GET_USAGE_STATS allow`. Without it the
+         row keeps its fixed order. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Headphones panel: lists paired Bluetooth audio devices. A runtime permission that TV Android does not
+         prompt for: scripts/install-tv.sh grants it with `pm grant dev.jw.tvhome android.permission.BLUETOOTH_CONNECT`. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <queries>
+        <!-- AirPlay panel: the TV's own receiver packages, so their state can be read (package visibility). -->
+        <package android:name="com.tcl.airplay2" />
+        <package android:name="com.mediatek.airplaydaemon" />
+        <!-- Headphones panel: the TV's Bluetooth / Remotes & Accessories settings page. -->
+        <intent>
+            <action android:name="android.settings.BLUETOOTH_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="com.android.tv.settings.ACCESSORIES_CONNECTED_DEVICES" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:banner="@drawable/banner"
+        android:icon="@drawable/ic_launcher"
+        android:label="Home"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Home">
+
+        <activity
+            android:name=".MainActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:stateNotNeeded="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!--
+            Voice search runs in its own process so Home never holds the speech model.
+            The ASSIST / VOICE_ASSIST filters let this screen hold the assistant role later
+            (cmd role add-role-holder android.app.role.ASSISTANT dev.jw.tvhome), so the remote's mic
+            button opens it instead of Google Assistant. Not done until voice search works end to end.
+        -->
+        <activity
+            android:name=".voice.VoiceSearchActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Search"
+            android:launchMode="singleTask"
+            android:process=":voice"
+            android:screenOrientation="landscape"
+            android:taskAffinity="dev.jw.tvhome.voice"
+            android:windowSoftInputMode="stateHidden|adjustNothing">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH_LONG_PRESS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- The screensaver: the Home art at rest, static. Set with
+             settings put secure screensaver_components dev.jw.tvhome/.art.ArtDream -->
+        <service
+            android:name=".art.ArtDream"
+            android:exported="true"
+            android:label="Art"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".KeyService"
+            android:exported="false"
+            android:label="Home remote buttons"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/key_service" />
+        </service>
+    </application>
+</manifest>

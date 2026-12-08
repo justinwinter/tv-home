@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV picture</title>
+<style>
+  :root { --bg:#f6f1e8; --ink:#241f1a; --mute:#6f6558; --card:#fffdf9; --line:#ded5c6; --accent:#8a5a2b; --on:#2f6b3f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-text-size-adjust:100%; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:26px; margin:6px 0 4px; }
+  .sub { color:var(--mute); margin:0 0 18px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-height:64px; margin-bottom:12px; }
+  .row b { display:block; font-size:18px; }
+  .row small { color:var(--mute); }
+  .switch { position:relative; width:64px; height:38px; flex:none; border:0; border-radius:19px; background:#c9bfae; cursor:pointer; padding:0; }
+  .switch::after { content:""; position:absolute; top:4px; left:4px; width:30px; height:30px; border-radius:50%; background:#fff; }
+  .switch[aria-checked="true"] { background:var(--on); }
+  .switch[aria-checked="true"]::after { left:30px; }
+  .mat { display:block; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+  .mat b { display:block; font-size:18px; }
+  .mat small { color:var(--mute); }
+  .swatches { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+  .swatch { width:52px; height:52px; border-radius:50%; border:2px solid var(--line); padding:0; cursor:pointer; }
+  .swatch[aria-pressed="true"] { border-color:var(--on); box-shadow:0 0 0 3px var(--on); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+  @media (min-width:640px) { .grid { grid-template-columns:repeat(3,1fr); } }
+  .card { background:var(--card); border:2px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .card.current { border-color:var(--on); }
+  .pick { display:block; width:100%; border:0; padding:0; background:#e9e1d3; cursor:pointer; position:relative; aspect-ratio:16/10; }
+  .pick img { width:100%; height:100%; object-fit:cover; display:block; }
+  .badge { position:absolute; left:8px; top:8px; background:var(--on); color:#fff; font-size:14px; font-weight:600; padding:4px 10px; border-radius:999px; }
+  .meta { padding:10px 12px 12px; font-size:14px; color:var(--mute); flex:1; }
+  .meta strong { display:block; color:var(--ink); font-size:16px; line-height:1.25; }
+  .meta a { color:var(--accent); }
+  .btn { display:block; width:100%; min-height:52px; border:0; border-radius:14px; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; padding:12px 16px; }
+  .btn.ghost { background:transparent; color:#9a2b1d; border-top:1px solid var(--line); border-radius:0; min-height:48px; }
+  .btn:disabled { opacity:.5; }
+  #msg { min-height:24px; margin:10px 2px; font-weight:600; }
+  #msg.err { color:#9a2b1d; }
+  input[type=file] { display:none; }
+  .night label { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; }
+  .night input { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+  .night .pair { display:flex; gap:8px; align-items:center; }
+  .night input[type=number] { width:84px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TV picture</h1>
+  <p class="sub">Tap a picture to put it on the TV now.</p>
+
+  <div class="row">
+    <div><b>Change once a day</b><small>A new picture each morning, after 9</small></div>
+    <button class="switch" id="rotation" role="switch" aria-checked="true" aria-label="Change once a day"></button>
+  </div>
+
+  <div class="mat">
+    <b>Mat colour</b><small id="matname">The border around the picture</small>
+    <div class="swatches" id="swatches" role="group" aria-label="Mat colour"></div>
+  </div>
+
+  <form class="mat night" id="night">
+    <b>Night</b><small>Between these times the TV turns itself off when it is sitting on the picture and nothing is playing, and the sound is kept down</small>
+    <label>Screen off <span class="pair"><input type="time" id="offStart" required aria-label="Screen off from"> to <input type="time" id="offEnd" required aria-label="Screen off until"></span></label>
+    <label>Quiet volume <span class="pair"><input type="time" id="quietStart" required aria-label="Quiet volume from"> to <input type="time" id="quietEnd" required aria-label="Quiet volume until"></span></label>
+    <label>Loudest allowed, % <input type="number" id="cap" min="5" max="100" step="1" required aria-label="Loudest allowed volume, percent"></label>
+    <button class="btn" type="submit" style="margin-top:14px">Save night settings</button>
+  </form>
+
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div class="grid" id="grid"></div>
+
+  <button class="btn" id="add">Add your own picture</button>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+  <p class="sub" style="margin-top:10px">JPEG, PNG or WebP, up to 15 MB. It is resized and cropped to fill the screen on the TV.</p>
+</main>
+<script>
+(function () {
+  var MAX = 15 * 1024 * 1024;
+  var grid = document.getElementById('grid'), msg = document.getElementById('msg');
+  var rotation = document.getElementById('rotation'), file = document.getElementById('file'), add = document.getElementById('add');
+
+  function say(text, bad) { msg.textContent = text || ''; msg.className = bad ? 'err' : ''; }
+
+  function call(method, url, body) {
+    return fetch(url, { method: method, body: body, cache: 'no-store' }).then(function (r) {
+      if (r.ok) return r.json();
+      return r.text().then(function (t) { throw new Error(t || ('Error ' + r.status)); });
+    });
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function renderMat(state) {
+    var box = document.getElementById('swatches'), name = document.getElementById('matname');
+    var list = (state.matPresets || []).slice();
+    var cur = (state.matColor || '').toUpperCase();
+    var known = list.some(function (p) { return p.color.toUpperCase() === cur; });
+    if (cur && !known) list.unshift({ name: 'Current colour', color: cur });
+    box.textContent = '';
+    list.forEach(function (p) {
+      var on = p.color.toUpperCase() === cur;
+      var b = el('button', 'swatch');
+      b.style.background = p.color;
+      b.setAttribute('aria-label', p.name);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) name.textContent = p.name;
+      b.onclick = function () { run(call('POST', '/api/mat?color=' + encodeURIComponent(p.color.replace('#', ''))), 'Mat colour changed'); };
+      box.appendChild(b);
+    });
+  }
+
+  function render(state) {
+    renderMat(state);
+    rotation.setAttribute('aria-checked', state.rotation ? 'true' : 'false');
+    grid.textContent = '';
+    state.items.forEach(function (item) {
+      var card = el('div', 'card' + (item.id === state.current ? ' current' : ''));
+      var pick = el('button', 'pick');
+      pick.setAttribute('aria-label', 'Show ' + item.title + ' on the TV');
+      var img = el('img');
+      img.src = '/thumb/' + encodeURIComponent(item.id);
+      img.alt = '';
+      img.loading = 'lazy';
+      pick.appendChild(img);
+      if (item.id === state.current) pick.appendChild(el('span', 'badge', 'On the TV'));
+      pick.onclick = function () { run(call('POST', '/api/current?id=' + encodeURIComponent(item.id)), 'Sent to the TV'); };
+      card.appendChild(pick);
+
+      var meta = el('div', 'meta');
+      if (item.builtIn || item.artist) { // built-ins, and uploads sent with a credit
+        meta.appendChild(el('strong', '', item.title));
+        meta.appendChild(document.createTextNode([item.artist, item.year].filter(Boolean).join(', ')));
+        meta.appendChild(el('br'));
+        var url = (item.source.match(/https:\/\/\S+/) || [''])[0];
+        var where = item.source.replace(url, '').replace(/,\s*$/, '').trim();
+        meta.appendChild(document.createTextNode([where, item.licence].filter(Boolean).map(function (t) { return t + '. '; }).join('')));
+        if (url) { var a = el('a', '', 'Source'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; meta.appendChild(a); }
+      } else {
+        meta.appendChild(el('strong', '', 'Your picture'));
+      }
+      card.appendChild(meta);
+
+      if (!item.builtIn) {
+        var del = el('button', 'btn ghost', 'Remove');
+        del.onclick = function () {
+          if (confirm('Remove this picture?')) run(call('POST', '/api/delete?id=' + encodeURIComponent(item.id)), 'Removed');
+        };
+        card.appendChild(del);
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  function run(promise, done) {
+    say('');
+    return promise.then(function (s) { render(s); if (done) say(done); }).catch(function (e) { say(e.message, true); });
+  }
+
+  rotation.onclick = function () {
+    var on = rotation.getAttribute('aria-checked') !== 'true';
+    run(call('POST', '/api/rotation?on=' + on), on ? 'A new picture each morning' : 'The picture stays until you change it');
+  };
+
+  add.onclick = function () { file.click(); };
+  file.onchange = function () {
+    var f = file.files[0];
+    file.value = '';
+    if (!f) return;
+    if (f.size > MAX) { say('That picture is over 15 MB.', true); return; }
+    add.disabled = true;
+    say('Sending ' + f.name + '...');
+    run(call('POST', '/api/upload', f), 'Added. Tap it to show it on the TV.').then(function () { add.disabled = false; });
+  };
+
+  var NIGHT = ['offStart', 'offEnd', 'quietStart', 'quietEnd', 'cap'];
+  function renderNight(n) { NIGHT.forEach(function (k) { document.getElementById(k).value = n[k]; }); }
+  document.getElementById('night').onsubmit = function (e) {
+    e.preventDefault();
+    var q = NIGHT.map(function (k) { return k + '=' + encodeURIComponent(document.getElementById(k).value); }).join('&');
+    say('');
+    call('POST', '/api/night?' + q).then(function (n) { renderNight(n); say('Night settings saved'); }).catch(function (err) { say(err.message, true); });
+  };
+
+  function load() {
+    call('GET', '/api/night').then(renderNight).catch(function () {});
+    return call('GET', '/api/art').then(render).catch(function (e) { say(e.message, true); });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  load();
+})();
+</script>
+</body>
+</html>

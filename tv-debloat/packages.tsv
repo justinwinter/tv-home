@@ -1,0 +1,39 @@
+tier	package	name	why
+ads	com.tcl.logkit	TCL log collector	Telemetry
+ads	com.google.android.feedback	Google feedback	Telemetry
+ads	com.tcl.esticker	TCL e-sticker	Store-demo price tag overlay
+ads	com.tcl.messagebox	TCL message box	TCL promo inbox
+ads	android.autoinstalls.config.google.gtvpai	Partner auto-installer	Installs sponsored apps after setup
+ads	com.android.adservices.api	Android ad services	Ad targeting
+ads	com.android.ondevicepersonalization.services	On-device personalization	Ad targeting
+ads	com.android.federatedcompute.services	Federated compute	Ad targeting
+ads	com.android.tv.feedbackconsent	Feedback consent	Feedback prompts
+tcl	com.tcl.usercenter	TCL account	Also removes the TCL ad tab from the stock home
+tcl	com.tcl.smartlink.core	TCL SmartLink	TCL app link service
+tcl	com.tcl.gamebar	TCL game bar	Game overlay
+tcl	com.tcl.browser	TCL browser	Web browser
+tcl	com.tcl.ui_mediaCenter	TCL media center	USB media player
+tcl	com.tcl.ocean.instructions	TCL manual	On-TV manual
+tcl	com.tcl.repairguide	TCL repair guide	On-TV repair guide
+tcl	com.tcl.channelplus	TCL Channel	TCL's free ad-supported live TV
+tcl	com.tcl.smartalexa	TCL Alexa	Alexa (skip if you use Alexa)
+apps	com.haystack.android	Haystack News	Pre-installed app you may not use
+apps	com.instagram.airwave	Instagram (airwave)	Pre-installed app you may not use
+apps	com.tubitv	Tubi	Pre-installed free ad-supported TV
+apps	com.google.android.apps.mediashell	Chromecast built-in	Skip if you cast to the TV
+apps	com.google.android.youtube.tvmusic	YouTube Music	Skip if you use it
+apps	com.google.android.youtube.tvunplugged	YouTube TV	Skip if you subscribe
+apps	com.google.android.syncadapters.calendar	Google Calendar sync	Not used on a TV
+apps	com.google.android.play.games	Play Games	Not used on a TV
+apps	com.android.settings.intelligence	Settings suggestions	Settings itself stays
+apps	com.android.healthconnect.controller	Health Connect	Not used on a TV
+apps	com.android.statementservice	Statement service	Web link verification
+home	com.google.android.tungsten.setupwraith	Google setup app	Its recovery screen outranks any custom home (priority 1 vs 0). Side effect: the TV may forget the Wi-Fi network saved during first setup, so have the Wi-Fi password ready
+home	com.google.android.apps.tv.launcherx	Stock Google TV home	All the ad and sponsored rows. Needed off before a custom home can be Home (priority 2 vs 0)
+home	com.tcl.dashboard	TCL Home	TCL's own home. Nothing else depends on it
+home	com.tcl.tv.tclhome_passive	TCL Home (passive)	Only referred to by TCL Home
+voice-screensaver	com.google.android.apps.tv.dreamx	Google screensaver	Only if you use this app's art screensaver
+voice-screensaver	com.google.android.katniss	Google Assistant / voice search	Only if you use this app's on-device voice search
+voice-screensaver	com.google.android.tts	Google text-to-speech	Only if you use this app's on-device voice search
+play	com.android.vending	Play Store	ADVANCED. You cannot install or update apps while it is off
+play	com.google.android.gms	Google Play services	ADVANCED. Breaks Play Store updates, Google sign-in inside apps and Chromecast. Not recommended

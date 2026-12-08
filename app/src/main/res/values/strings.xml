@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_service_description">Makes the remote\'s app buttons (YouTube, Netflix, Prime Video) open their apps. Reads no screen content.</string>
+</resources>

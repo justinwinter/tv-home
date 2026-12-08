@@ -1,0 +1,13 @@
+build/
+.gradle/
+local.properties
+.idea/
+*.iml
+app/libs/*.aar
+
+# Local debloat output: what you disabled on your own TV
+tv-debloat/disabled.log
+tv-debloat/RESTORE-TV.sh
+tv-debloat/backup/
+.kotlin/
+*.apk
